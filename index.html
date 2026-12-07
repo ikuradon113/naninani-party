@@ -1,0 +1,2275 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>〇〇な〇〇</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+  <style>
+    :root {
+      --bg: #F4F3EE;
+      --surface: #FFFFFF;
+      --surface-alt: #EAE8E0;
+      --ink: #121212;
+      --ink-muted: #5C5B57;
+      --line: #121212;
+      --line-soft: #CFCBC0;
+      --accent-a: #D63324;
+      --accent-b: #1B4FD8;
+      --match: #167A44;
+      --gold: #B57600;
+    }
+
+    * {
+      box-sizing: border-box;
+      border-radius: 0 !important;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg);
+      color: var(--ink);
+      font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "BIZ UDPGothic", "Yu Gothic", "Inter", sans-serif;
+      min-height: 100dvh;
+      overflow-x: hidden;
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1.5px solid var(--line);
+    }
+
+    .panel-offset {
+      background: var(--surface);
+      border: 1.5px solid var(--line);
+      box-shadow: 4px 4px 0 var(--line);
+    }
+
+    .btn-ink {
+      background: var(--ink);
+      color: #FFFFFF;
+      border: 1.5px solid var(--line);
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      transition: transform 0.06s ease, background-color 0.12s ease;
+      box-shadow: 3px 3px 0 #8E8B82;
+    }
+    .btn-ink:hover:not(:disabled) {
+      background: #2A2A2A;
+    }
+    .btn-ink:active:not(:disabled) {
+      transform: translate(2px, 2px);
+      box-shadow: 1px 1px 0 #8E8B82;
+    }
+    .btn-ink:disabled {
+      opacity: 0.38;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .btn-red {
+      background: var(--accent-a);
+      color: #FFFFFF;
+      border: 1.5px solid var(--line);
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      transition: transform 0.06s ease, background-color 0.12s ease;
+      box-shadow: 3px 3px 0 var(--line);
+    }
+    .btn-red:hover:not(:disabled) {
+      background: #BD281B;
+    }
+    .btn-red:active:not(:disabled) {
+      transform: translate(2px, 2px);
+      box-shadow: 1px 1px 0 var(--line);
+    }
+    .btn-red:disabled {
+      opacity: 0.38;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .btn-outline {
+      background: var(--surface);
+      color: var(--ink);
+      border: 1.5px solid var(--line);
+      font-weight: 700;
+      transition: transform 0.06s ease, background-color 0.12s ease;
+    }
+    .btn-outline:hover:not(:disabled) {
+      background: var(--surface-alt);
+    }
+    .btn-outline:active:not(:disabled) {
+      transform: translate(1px, 1px);
+    }
+    .btn-outline:disabled {
+      opacity: 0.38;
+      cursor: not-allowed;
+    }
+
+    .tile-pair {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: stretch;
+      border: 1.5px solid var(--line);
+      background: var(--surface);
+      max-width: 100%;
+    }
+    .tile-a {
+      background: var(--accent-a);
+      color: #FFFFFF;
+      padding: 0.4rem 0.75rem;
+      font-weight: 800;
+      border-right: 1.5px solid var(--line);
+      word-break: break-word;
+    }
+    .tile-conn {
+      font-weight: 500;
+      opacity: 0.92;
+      margin-left: 0.15rem;
+    }
+    .tile-b {
+      background: var(--surface);
+      color: var(--ink);
+      padding: 0.4rem 0.75rem;
+      font-weight: 800;
+      border-left: 3px solid var(--accent-b);
+      word-break: break-word;
+    }
+
+    .input-flat {
+      width: 100%;
+      background: var(--surface);
+      border: 1.5px solid var(--line);
+      padding: 0.7rem 0.85rem;
+      font-size: 16px;
+      color: var(--ink);
+      transition: background-color 0.12s ease, box-shadow 0.12s ease;
+    }
+    .input-flat::placeholder {
+      color: #96938A;
+    }
+    .input-flat:focus {
+      outline: none;
+      box-shadow: inset 0 -3px 0 var(--line);
+    }
+    .input-a:focus {
+      box-shadow: inset 0 -3px 0 var(--accent-a);
+    }
+    .input-b:focus {
+      box-shadow: inset 0 -3px 0 var(--accent-b);
+    }
+
+    @keyframes snapIn {
+      0% { opacity: 0; transform: translateY(6px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+    .animate-snap {
+      animation: snapIn 0.18s ease-out forwards;
+    }
+
+    @keyframes shuffleShift {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-4px); }
+      75% { transform: translateX(4px); }
+    }
+    .animate-shuffle {
+      animation: shuffleShift 0.14s linear infinite;
+    }
+  </style>
+</head>
+<body class="flex flex-col min-h-dvh">
+
+  <!-- Header -->
+  <header class="sticky top-0 z-30 bg-[#F4F3EE] border-b-[1.5px] border-[#121212]">
+    <div class="max-w-xl mx-auto px-4 h-13 py-2.5 flex items-center justify-between gap-2">
+      <button id="header-home-btn" type="button" class="flex items-center text-left focus:outline-none">
+        <span class="inline-flex items-center border-[1.5px] border-[#121212] text-xs font-black tracking-tight leading-none">
+          <span class="bg-[#D63324] text-white px-2 py-1 border-r-[1.5px] border-[#121212]">〇〇な</span>
+          <span class="bg-white text-[#121212] px-2 py-1">〇〇</span>
+        </span>
+      </button>
+
+      <div class="flex items-center gap-2">
+        <div id="header-status" class="hidden items-center gap-2 text-xs font-bold tabular-nums px-2.5 py-1 bg-white border-[1.5px] border-[#121212] text-[#121212]"></div>
+        <button id="mute-btn" type="button" aria-label="効果音切替" title="効果音" class="w-8 h-8 border-[1.5px] border-[#121212] bg-white flex items-center justify-center text-[#121212] hover:bg-[#EAE8E0] transition-colors">
+          <svg id="icon-sound-on" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+          </svg>
+          <svg id="icon-sound-off" class="w-4 h-4 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <line x1="23" y1="9" x2="17" y2="15"></line>
+            <line x1="17" y1="9" x2="23" y2="15"></line>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main id="app" class="flex-1 w-full max-w-xl mx-auto px-4 py-7 pb-14"></main>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 flex flex-col gap-2 pointer-events-none w-[90vw] max-w-sm"></div>
+
+  <!-- Confirm Modal -->
+  <div id="modal-overlay" class="fixed inset-0 z-50 bg-black/50 hidden items-center justify-center p-4">
+    <div class="panel-offset max-w-sm w-full p-5 animate-snap">
+      <h3 id="modal-title" class="text-base font-black mb-2">確認</h3>
+      <p id="modal-body" class="text-sm text-[#5C5B57] mb-5 leading-relaxed"></p>
+      <div class="flex gap-2 justify-end">
+        <button id="modal-cancel" type="button" class="btn-outline px-4 py-2 text-sm">キャンセル</button>
+        <button id="modal-ok" type="button" class="btn-red px-4 py-2 text-sm">OK</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      // ==========================================
+      // Constants & Curated Palettes
+      // ==========================================
+      const MAX_PLAYERS = 12;
+      const MIN_PLAYERS = 2;
+      const CONNECTORS = [
+        { id: 'na', label: 'な', text: 'な' },
+        { id: 'datomou', label: 'だと思う', text: 'だと思う' },
+        { id: 'toomou', label: 'と思う', text: 'と思う' },
+        { id: 'no', label: 'の', text: 'の' },
+        { id: 'none', label: 'なし', text: '' }
+      ];
+      const PLAYER_COLORS = [
+        '#D63324', '#1B4FD8', '#167A44', '#B57600',
+        '#6D28D9', '#0E7490', '#BE185D', '#57534E',
+        '#3F6212', '#C2410C', '#3730A3', '#334155'
+      ];
+      const PEER_PREFIX = 'naninani-party-v1-';
+
+      // ==========================================
+      // Audio Synthesizer (Web Audio API)
+      // ==========================================
+      const Sound = {
+        ctx: null,
+        muted: false,
+        init() {
+          if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (AudioCtx) this.ctx = new AudioCtx();
+          }
+          if (this.ctx && this.ctx.state === 'suspended') {
+            this.ctx.resume().catch(() => {});
+          }
+        },
+        play(type) {
+          if (this.muted) return;
+          try {
+            this.init();
+            if (!this.ctx) return;
+            const now = this.ctx.currentTime;
+            if (type === 'tap') {
+              const osc = this.ctx.createOscillator();
+              const gain = this.ctx.createGain();
+              osc.type = 'triangle';
+              osc.frequency.setValueAtTime(520, now);
+              osc.frequency.exponentialRampToValueAtTime(280, now + 0.045);
+              gain.gain.setValueAtTime(0.08, now);
+              gain.gain.exponentialRampToValueAtTime(0.001, now + 0.045);
+              osc.connect(gain);
+              gain.connect(this.ctx.destination);
+              osc.start(now);
+              osc.stop(now + 0.05);
+            } else if (type === 'shuffle') {
+              const osc = this.ctx.createOscillator();
+              const gain = this.ctx.createGain();
+              osc.type = 'sine';
+              osc.frequency.setValueAtTime(340 + Math.random() * 240, now);
+              gain.gain.setValueAtTime(0.05, now);
+              gain.gain.exponentialRampToValueAtTime(0.001, now + 0.04);
+              osc.connect(gain);
+              gain.connect(this.ctx.destination);
+              osc.start(now);
+              osc.stop(now + 0.045);
+            } else if (type === 'reveal') {
+              [440, 554.37, 659.25].forEach((freq, i) => {
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(freq, now + i * 0.06);
+                gain.gain.setValueAtTime(0.08, now + i * 0.06);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.06 + 0.25);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start(now + i * 0.06);
+                osc.stop(now + i * 0.06 + 0.26);
+              });
+            } else if (type === 'match') {
+              [587.33, 880].forEach((freq, i) => {
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(freq, now + i * 0.07);
+                gain.gain.setValueAtTime(0.1, now + i * 0.07);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.07 + 0.22);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start(now + i * 0.07);
+                osc.stop(now + i * 0.07 + 0.23);
+              });
+            } else if (type === 'finish') {
+              [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(freq, now + i * 0.09);
+                gain.gain.setValueAtTime(0.1, now + i * 0.09);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.09 + 0.45);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start(now + i * 0.09);
+                osc.stop(now + i * 0.09 + 0.46);
+              });
+            }
+          } catch (_) {}
+        }
+      };
+
+      // ==========================================
+      // Utility Functions
+      // ==========================================
+      function uid() {
+        return 'p_' + Math.random().toString(36).slice(2, 9);
+      }
+
+      function generateRoomCode() {
+        const chars = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+        let code = '';
+        for (let i = 0; i < 4; i++) {
+          code += chars[Math.floor(Math.random() * chars.length)];
+        }
+        return code;
+      }
+
+      function escapeHtml(str) {
+        return String(str ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function normalizeAnswer(str) {
+        if (!str) return '';
+        let s = String(str).trim();
+        s = s.replace(/[！-～]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0xFEE0));
+        s = s.replace(/[\u30A1-\u30F6]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0x60));
+        s = s.toLowerCase().replace(/[\s　・、。!?\-ー「」『』()（）]/g, '');
+        return s;
+      }
+
+      function formatPromptText(p) {
+        if (!p) return '';
+        return `${p.partA}${p.connector}${p.partB}`;
+      }
+
+      function renderPromptTile(p, sizeClass = 'text-base') {
+        if (!p) return '';
+        return `
+          <span class="tile-pair ${sizeClass}">
+            <span class="tile-a">${escapeHtml(p.partA)}<span class="tile-conn">${escapeHtml(p.connector)}</span></span>
+            <span class="tile-b">${escapeHtml(p.partB)}</span>
+          </span>
+        `;
+      }
+
+      function showToast(msg, tone = 'dark') {
+        const container = document.getElementById('toast-container');
+        const el = document.createElement('div');
+        const bg = tone === 'error' ? 'bg-[#D63324] text-white border-[#121212]'
+          : tone === 'match' ? 'bg-[#167A44] text-white border-[#121212]'
+          : 'bg-[#121212] text-white border-[#121212]';
+        el.className = `${bg} border-[1.5px] text-sm font-bold px-4 py-2.5 shadow-[3px_3px_0_rgba(0,0,0,0.25)] text-center animate-snap`;
+        el.textContent = msg;
+        container.appendChild(el);
+        setTimeout(() => {
+          el.style.opacity = '0';
+          el.style.transition = 'opacity 0.2s ease';
+          setTimeout(() => el.remove(), 220);
+        }, 2400);
+      }
+
+      let modalCallback = null;
+      function openModal(title, body, onConfirm) {
+        document.getElementById('modal-title').textContent = title;
+        document.getElementById('modal-body').textContent = body;
+        modalCallback = onConfirm;
+        const overlay = document.getElementById('modal-overlay');
+        overlay.classList.remove('hidden');
+        overlay.classList.add('flex');
+      }
+      function closeModal() {
+        const overlay = document.getElementById('modal-overlay');
+        overlay.classList.add('hidden');
+        overlay.classList.remove('flex');
+        modalCallback = null;
+      }
+
+      function copyText(text) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => {
+            showToast('コピーしました');
+          }).catch(() => fallbackCopy(text));
+        } else {
+          fallbackCopy(text);
+        }
+      }
+      function fallbackCopy(text) {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          ta.remove();
+          showToast('コピーしました');
+        } catch (_) {
+          showToast('コピーできませんでした', 'error');
+        }
+      }
+
+      function derangeIndices(n) {
+        const arr = Array.from({ length: n }, (_, i) => i);
+        if (n < 2) return arr;
+        for (let i = n - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * i);
+          [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+        return arr;
+      }
+
+      function shuffleArray(list) {
+        const arr = list.slice();
+        for (let i = arr.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+        return arr;
+      }
+
+      // ==========================================
+      // App & Game State
+      // ==========================================
+      const UI = {
+        homeTab: 'online',
+        nickname: '',
+        joinCode: '',
+        localPlayers: ['プレイヤー1', 'プレイヤー2', 'プレイヤー3'],
+        localRounds: 3,
+        connecting: false,
+        connectError: '',
+        curtainRevealed: false,
+        draftPartA: '',
+        draftConnector: 'な',
+        draftPartB: '',
+        draftAnswer: '',
+        draftGuess: '',
+        shufflingVisual: false,
+        timerLeft: 0,
+        timerInterval: null
+      };
+
+      try {
+        const savedName = localStorage.getItem('naninani_name');
+        if (savedName) UI.nickname = savedName;
+      } catch (_) {}
+
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const roomParam = params.get('room');
+        if (roomParam) {
+          UI.joinCode = roomParam.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 4);
+          UI.homeTab = 'online';
+        }
+      } catch (_) {}
+
+      const Net = {
+        mode: null,
+        peer: null,
+        roomCode: '',
+        myId: '',
+        hostConn: null,
+        conns: new Map(),
+        peerToPlayerId: new Map(),
+        destroy() {
+          if (this.hostConn) {
+            try { this.hostConn.close(); } catch (_) {}
+            this.hostConn = null;
+          }
+          this.conns.forEach(c => { try { c.close(); } catch (_) {} });
+          this.conns.clear();
+          this.peerToPlayerId.clear();
+          if (this.peer) {
+            try { this.peer.destroy(); } catch (_) {}
+            this.peer = null;
+          }
+          this.mode = null;
+          this.roomCode = '';
+          this.myId = '';
+        }
+      };
+
+      let Game = createInitialGame();
+
+      function createInitialGame() {
+        return {
+          phase: 'HOME',
+          round: 1,
+          totalRounds: 3,
+          timerSec: 0,
+          players: [],
+          prompts: {},
+          shuffledPrompts: [],
+          answers: {},
+          turnOrder: [],
+          turnIndex: 0,
+          guesses: {},
+          localStepIndex: 0
+        };
+      }
+
+      let GuestView = null;
+
+      function getView() {
+        return Net.mode === 'guest' ? GuestView : Game;
+      }
+
+      // ==========================================
+      // Host Authoritative Game Logic
+      // ==========================================
+      function clearPhaseTimer() {
+        if (UI.timerInterval) {
+          clearInterval(UI.timerInterval);
+          UI.timerInterval = null;
+        }
+        UI.timerLeft = 0;
+      }
+
+      function startPhaseTimer(seconds) {
+        clearPhaseTimer();
+        if (!seconds || seconds <= 0) return;
+        UI.timerLeft = seconds;
+        UI.timerInterval = setInterval(() => {
+          UI.timerLeft = Math.max(0, UI.timerLeft - 1);
+          const el = document.getElementById('phase-timer');
+          if (el) el.textContent = `${UI.timerLeft}秒`;
+          if (UI.timerLeft <= 0) {
+            clearPhaseTimer();
+          }
+        }, 1000);
+      }
+
+      function broadcastState() {
+        if (Net.mode === 'host') {
+          Net.conns.forEach((conn, peerId) => {
+            if (!conn.open) return;
+            const playerId = Net.peerToPlayerId.get(peerId);
+            const sanitized = sanitizeStateForPlayer(Game, playerId);
+            try {
+              conn.send({ type: 'STATE', payload: sanitized });
+            } catch (_) {}
+          });
+        }
+        render();
+      }
+
+      function sanitizeStateForPlayer(state, viewerId) {
+        const copy = {
+          phase: state.phase,
+          round: state.round,
+          totalRounds: state.totalRounds,
+          timerSec: state.timerSec,
+          players: state.players.map(p => ({ ...p })),
+          submittedPrompts: Object.keys(state.prompts),
+          myPrompt: state.prompts[viewerId] || null,
+          shuffledPrompts: state.shuffledPrompts.map(sp => ({ ...sp })),
+          submittedAnswers: Object.keys(state.answers),
+          myAnswer: state.answers[viewerId] || null,
+          turnOrder: state.turnOrder.slice(),
+          turnIndex: state.turnIndex,
+          submittedGuesses: Object.keys(state.guesses),
+          myGuess: state.guesses[viewerId] ? state.guesses[viewerId].text : null,
+          revealData: null
+        };
+        if (state.phase === 'REVEAL') {
+          const targetId = state.turnOrder[state.turnIndex];
+          copy.revealData = {
+            targetId,
+            targetAnswer: state.answers[targetId] || '（未回答）',
+            guesses: Object.entries(state.guesses).map(([gid, g]) => ({
+              guesserId: gid,
+              text: g.text,
+              matched: g.matched
+            }))
+          };
+        }
+        return copy;
+      }
+
+      function startGameHost() {
+        if (Game.players.length < MIN_PLAYERS) {
+          showToast('2人以上で開始できます', 'error');
+          return;
+        }
+        Game.round = 1;
+        Game.players.forEach(p => {
+          p.score = 0;
+          p.roundDelta = 0;
+        });
+        startRound();
+      }
+
+      function startRound() {
+        Game.phase = 'PROMPT_CREATE';
+        Game.prompts = {};
+        Game.shuffledPrompts = [];
+        Game.answers = {};
+        Game.turnOrder = [];
+        Game.turnIndex = 0;
+        Game.guesses = {};
+        Game.localStepIndex = 0;
+        Game.players.forEach(p => { p.roundDelta = 0; });
+        resetDrafts();
+        UI.curtainRevealed = false;
+        Sound.play('tap');
+        broadcastState();
+      }
+
+      function resetDrafts() {
+        UI.draftPartA = '';
+        UI.draftConnector = 'な';
+        UI.draftPartB = '';
+        UI.draftAnswer = '';
+        UI.draftGuess = '';
+      }
+
+      function handleSubmitPrompt(playerId, partA, connector, partB) {
+        const a = String(partA || '').trim();
+        const b = String(partB || '').trim();
+        const conn = String(connector ?? '');
+        if (!a || !b) return;
+        Game.prompts[playerId] = { authorId: playerId, partA: a, connector: conn, partB: b };
+        Sound.play('tap');
+
+        if (Net.mode === 'local') {
+          resetDrafts();
+          UI.curtainRevealed = false;
+          if (Game.localStepIndex + 1 < Game.players.length) {
+            Game.localStepIndex++;
+            broadcastState();
+          } else {
+            runShufflePhase();
+          }
+        } else {
+          const activePlayers = Game.players.filter(p => p.connected);
+          if (activePlayers.length >= MIN_PLAYERS && activePlayers.every(p => Game.prompts[p.id])) {
+            runShufflePhase();
+          } else {
+            broadcastState();
+          }
+        }
+      }
+
+      function runShufflePhase() {
+        const submittedList = Object.values(Game.prompts);
+        if (submittedList.length < 2) {
+          showToast('お題が2つ以上必要です', 'error');
+          return;
+        }
+        const n = submittedList.length;
+        const permB = derangeIndices(n);
+        const combined = submittedList.map((item, i) => ({
+          id: 'sp_' + i,
+          partA: item.partA,
+          connector: item.connector,
+          partB: submittedList[permB[i]].partB,
+          fromA: item.authorId,
+          fromB: submittedList[permB[i]].authorId,
+          assignedTo: null
+        }));
+
+        const playerIds = shuffleArray(Game.players.map(p => p.id));
+        const assignedPrompts = playerIds.map((pid, idx) => {
+          const base = combined[idx % combined.length];
+          return { ...base, id: 'sp_' + idx, assignedTo: pid };
+        });
+
+        Game.shuffledPrompts = assignedPrompts;
+        Game.phase = 'SHUFFLE';
+        UI.shufflingVisual = true;
+        broadcastState();
+
+        let ticks = 0;
+        const iv = setInterval(() => {
+          Sound.play('shuffle');
+          ticks++;
+          if (ticks >= 6) {
+            clearInterval(iv);
+            UI.shufflingVisual = false;
+            Sound.play('reveal');
+            render();
+          }
+        }, 110);
+      }
+
+      function startAnswerPhase() {
+        Game.phase = 'ANSWER';
+        Game.answers = {};
+        Game.localStepIndex = 0;
+        resetDrafts();
+        UI.curtainRevealed = false;
+        Sound.play('tap');
+        if (Game.timerSec > 0) startPhaseTimer(Game.timerSec);
+        broadcastState();
+      }
+
+      function handleSubmitAnswer(playerId, answerText) {
+        const ans = String(answerText || '').trim();
+        if (!ans) return;
+        Game.answers[playerId] = ans;
+        Sound.play('tap');
+
+        if (Net.mode === 'local') {
+          resetDrafts();
+          UI.curtainRevealed = false;
+          if (Game.localStepIndex + 1 < Game.players.length) {
+            Game.localStepIndex++;
+            broadcastState();
+          } else {
+            startGuessPhase();
+          }
+        } else {
+          const activePlayers = Game.players.filter(p => p.connected);
+          if (activePlayers.every(p => Game.answers[p.id])) {
+            startGuessPhase();
+          } else {
+            broadcastState();
+          }
+        }
+      }
+
+      function startGuessPhase() {
+        clearPhaseTimer();
+        Game.turnOrder = shuffleArray(Game.players.map(p => p.id));
+        Game.turnIndex = 0;
+        setupGuessTurn();
+      }
+
+      function setupGuessTurn() {
+        Game.phase = 'GUESS';
+        Game.guesses = {};
+        resetDrafts();
+        UI.curtainRevealed = false;
+        const targetId = Game.turnOrder[Game.turnIndex];
+        const guessers = Game.players.filter(p => p.id !== targetId);
+        Game.localStepIndex = 0;
+        if (guessers.length === 0) {
+          startRevealTurn();
+          return;
+        }
+        Sound.play('tap');
+        if (Game.timerSec > 0) startPhaseTimer(Game.timerSec);
+        broadcastState();
+      }
+
+      function handleSubmitGuess(guesserId, guessText) {
+        const targetId = Game.turnOrder[Game.turnIndex];
+        if (guesserId === targetId) return;
+        const txt = String(guessText || '').trim();
+        if (!txt) return;
+        const targetAnswer = Game.answers[targetId] || '';
+        const autoMatch = normalizeAnswer(txt) !== '' && normalizeAnswer(txt) === normalizeAnswer(targetAnswer);
+        Game.guesses[guesserId] = { text: txt, matched: autoMatch };
+        Sound.play('tap');
+
+        if (Net.mode === 'local') {
+          resetDrafts();
+          UI.curtainRevealed = false;
+          const guessers = Game.players.filter(p => p.id !== targetId);
+          if (Game.localStepIndex + 1 < guessers.length) {
+            Game.localStepIndex++;
+            broadcastState();
+          } else {
+            startRevealTurn();
+          }
+        } else {
+          const expectedGuessers = Game.players.filter(p => p.connected && p.id !== targetId);
+          if (expectedGuessers.every(p => Game.guesses[p.id])) {
+            startRevealTurn();
+          } else {
+            broadcastState();
+          }
+        }
+      }
+
+      function startRevealTurn() {
+        clearPhaseTimer();
+        Game.phase = 'REVEAL';
+        const anyMatch = Object.values(Game.guesses).some(g => g.matched);
+        Sound.play(anyMatch ? 'match' : 'reveal');
+        broadcastState();
+      }
+
+      function handleToggleMatch(guesserId) {
+        if (Game.phase !== 'REVEAL') return;
+        if (!Game.guesses[guesserId]) return;
+        Game.guesses[guesserId].matched = !Game.guesses[guesserId].matched;
+        Sound.play(Game.guesses[guesserId].matched ? 'match' : 'tap');
+        broadcastState();
+      }
+
+      function handleConfirmTurnPoints() {
+        if (Game.phase !== 'REVEAL') return;
+        const targetId = Game.turnOrder[Game.turnIndex];
+        let matchCount = 0;
+        Object.entries(Game.guesses).forEach(([guesserId, g]) => {
+          if (g.matched) {
+            matchCount++;
+            const gp = Game.players.find(p => p.id === guesserId);
+            if (gp) {
+              gp.score += 1;
+              gp.roundDelta += 1;
+            }
+          }
+        });
+        if (matchCount > 0) {
+          const tp = Game.players.find(p => p.id === targetId);
+          if (tp) {
+            tp.score += matchCount;
+            tp.roundDelta += matchCount;
+          }
+        }
+
+        if (Game.turnIndex + 1 < Game.turnOrder.length) {
+          Game.turnIndex++;
+          setupGuessTurn();
+        } else if (Game.round < Game.totalRounds) {
+          Game.phase = 'ROUND_RESULT';
+          Sound.play('reveal');
+          broadcastState();
+        } else {
+          Game.phase = 'FINAL_RESULT';
+          Sound.play('finish');
+          broadcastState();
+        }
+      }
+
+      function handleNextRound() {
+        Game.round++;
+        startRound();
+      }
+
+      function handlePlayAgain() {
+        if (Net.mode === 'local') {
+          Game.round = 1;
+          Game.players.forEach(p => { p.score = 0; p.roundDelta = 0; });
+          startRound();
+        } else {
+          Game.phase = 'LOBBY';
+          Game.round = 1;
+          Game.players.forEach(p => { p.score = 0; p.roundDelta = 0; });
+          broadcastState();
+        }
+      }
+
+      // ==========================================
+      // PeerJS Online Multiplayer
+      // ==========================================
+      function createOnlineRoom(name) {
+        const cleanName = String(name || '').trim();
+        if (!cleanName) {
+          showToast('名前を入力してください', 'error');
+          return;
+        }
+        if (typeof Peer === 'undefined') {
+          showToast('通信ライブラリの読み込みに失敗しました。「1台で遊ぶ」をご利用ください。', 'error');
+          return;
+        }
+        try { localStorage.setItem('naninani_name', cleanName); } catch (_) {}
+
+        Net.destroy();
+        UI.connecting = true;
+        UI.connectError = '';
+        render();
+
+        const code = generateRoomCode();
+        const peerId = PEER_PREFIX + code;
+
+        try {
+          const peer = new Peer(peerId, { debug: 0 });
+          Net.peer = peer;
+
+          peer.on('open', () => {
+            UI.connecting = false;
+            Net.mode = 'host';
+            Net.roomCode = code;
+            const myId = uid();
+            Net.myId = myId;
+
+            Game = createInitialGame();
+            Game.phase = 'LOBBY';
+            Game.players.push({
+              id: myId,
+              name: cleanName,
+              color: PLAYER_COLORS[0],
+              score: 0,
+              roundDelta: 0,
+              isHost: true,
+              connected: true
+            });
+            Sound.play('reveal');
+            render();
+          });
+
+          peer.on('connection', conn => {
+            conn.on('data', msg => handleHostReceive(conn, msg));
+            conn.on('close', () => {
+              const pid = Net.peerToPlayerId.get(conn.peer);
+              if (pid) {
+                const p = Game.players.find(pl => pl.id === pid);
+                if (p) {
+                  if (Game.phase === 'LOBBY') {
+                    Game.players = Game.players.filter(pl => pl.id !== pid);
+                  } else {
+                    p.connected = false;
+                  }
+                  broadcastState();
+                }
+              }
+              Net.conns.delete(conn.peer);
+            });
+          });
+
+          peer.on('error', err => {
+            UI.connecting = false;
+            if (err && err.type === 'unavailable-id') {
+              createOnlineRoom(cleanName);
+              return;
+            }
+            UI.connectError = 'オンライン接続に失敗しました。ネットワーク環境によっては「1台で遊ぶ」をご利用ください。';
+            Net.destroy();
+            render();
+          });
+        } catch (_) {
+          UI.connecting = false;
+          UI.connectError = 'オンライン接続を開始できませんでした。';
+          Net.destroy();
+          render();
+        }
+      }
+
+      function joinOnlineRoom(name, codeInput) {
+        const cleanName = String(name || '').trim();
+        const code = String(codeInput || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 4);
+        if (!cleanName) {
+          showToast('名前を入力してください', 'error');
+          return;
+        }
+        if (code.length !== 4) {
+          showToast('4文字のルームコードを入力してください', 'error');
+          return;
+        }
+        if (typeof Peer === 'undefined') {
+          showToast('通信ライブラリの読み込みに失敗しました。', 'error');
+          return;
+        }
+        try { localStorage.setItem('naninani_name', cleanName); } catch (_) {}
+
+        Net.destroy();
+        UI.connecting = true;
+        UI.connectError = '';
+        render();
+
+        try {
+          const peer = new Peer({ debug: 0 });
+          Net.peer = peer;
+
+          const connectTimeout = setTimeout(() => {
+            if (UI.connecting) {
+              UI.connecting = false;
+              UI.connectError = 'ルームが見つかりませんでした。コードを確認してください。';
+              Net.destroy();
+              render();
+            }
+          }, 9000);
+
+          peer.on('open', () => {
+            const conn = peer.connect(PEER_PREFIX + code, { reliable: true });
+            Net.hostConn = conn;
+
+            conn.on('open', () => {
+              clearTimeout(connectTimeout);
+              Net.mode = 'guest';
+              Net.roomCode = code;
+              conn.send({ type: 'JOIN', name: cleanName });
+            });
+
+            conn.on('data', msg => {
+              if (!msg || !msg.type) return;
+              if (msg.type === 'WELCOME') {
+                UI.connecting = false;
+                Net.myId = msg.playerId;
+                Sound.play('reveal');
+              } else if (msg.type === 'REJECT') {
+                UI.connecting = false;
+                UI.connectError = msg.reason || '参加できませんでした';
+                Net.destroy();
+                render();
+              } else if (msg.type === 'STATE') {
+                const prevPhase = GuestView ? GuestView.phase : null;
+                GuestView = msg.payload;
+                if (prevPhase && prevPhase !== GuestView.phase) {
+                  resetDrafts();
+                  if (GuestView.phase === 'REVEAL') Sound.play('reveal');
+                  if (GuestView.phase === 'FINAL_RESULT') Sound.play('finish');
+                  if (GuestView.phase === 'ANSWER' || GuestView.phase === 'GUESS') {
+                    if (GuestView.timerSec > 0) startPhaseTimer(GuestView.timerSec);
+                  } else {
+                    clearPhaseTimer();
+                  }
+                }
+                render();
+              }
+            });
+
+            conn.on('close', () => {
+              clearTimeout(connectTimeout);
+              if (Net.mode === 'guest') {
+                showToast('ホストとの接続が切れました', 'error');
+                returnToHome();
+              }
+            });
+          });
+
+          peer.on('error', () => {
+            clearTimeout(connectTimeout);
+            UI.connecting = false;
+            UI.connectError = 'ルームに接続できませんでした。コードや通信環境を確認してください。';
+            Net.destroy();
+            render();
+          });
+        } catch (_) {
+          UI.connecting = false;
+          UI.connectError = '接続エラーが発生しました。';
+          Net.destroy();
+          render();
+        }
+      }
+
+      function handleHostReceive(conn, msg) {
+        if (!msg || !msg.type) return;
+        if (msg.type === 'JOIN') {
+          const cleanName = String(msg.name || '').trim().slice(0, 14) || 'ゲスト';
+          const existing = Game.players.find(p => p.name === cleanName && !p.connected);
+          if (existing) {
+            existing.connected = true;
+            Net.conns.set(conn.peer, conn);
+            Net.peerToPlayerId.set(conn.peer, existing.id);
+            conn.send({ type: 'WELCOME', playerId: existing.id });
+            broadcastState();
+            return;
+          }
+          if (Game.phase !== 'LOBBY') {
+            conn.send({ type: 'REJECT', reason: 'このルームはすでにゲームが進行中です' });
+            return;
+          }
+          if (Game.players.length >= MAX_PLAYERS) {
+            conn.send({ type: 'REJECT', reason: `満員です（最大${MAX_PLAYERS}人）` });
+            return;
+          }
+          const playerId = uid();
+          const usedColors = new Set(Game.players.map(p => p.color));
+          const color = PLAYER_COLORS.find(c => !usedColors.has(c)) || PLAYER_COLORS[Game.players.length % PLAYER_COLORS.length];
+          Game.players.push({
+            id: playerId,
+            name: cleanName,
+            color,
+            score: 0,
+            roundDelta: 0,
+            isHost: false,
+            connected: true
+          });
+          Net.conns.set(conn.peer, conn);
+          Net.peerToPlayerId.set(conn.peer, playerId);
+          conn.send({ type: 'WELCOME', playerId });
+          Sound.play('tap');
+          broadcastState();
+          return;
+        }
+
+        const senderId = Net.peerToPlayerId.get(conn.peer);
+        if (!senderId) return;
+
+        if (msg.type === 'SUBMIT_PROMPT' && Game.phase === 'PROMPT_CREATE') {
+          handleSubmitPrompt(senderId, msg.partA, msg.connector, msg.partB);
+        } else if (msg.type === 'SUBMIT_ANSWER' && Game.phase === 'ANSWER') {
+          handleSubmitAnswer(senderId, msg.text);
+        } else if (msg.type === 'SUBMIT_GUESS' && Game.phase === 'GUESS') {
+          handleSubmitGuess(senderId, msg.text);
+        } else if (msg.type === 'TOGGLE_MATCH' && Game.phase === 'REVEAL') {
+          const targetId = Game.turnOrder[Game.turnIndex];
+          if (senderId === targetId) {
+            handleToggleMatch(msg.guesserId);
+          }
+        } else if (msg.type === 'CONFIRM_POINTS' && Game.phase === 'REVEAL') {
+          const targetId = Game.turnOrder[Game.turnIndex];
+          if (senderId === targetId) {
+            handleConfirmTurnPoints();
+          }
+        }
+      }
+
+      function sendGuestAction(payload) {
+        if (Net.hostConn && Net.hostConn.open) {
+          Net.hostConn.send(payload);
+        }
+      }
+
+      // ==========================================
+      // Local Pass-and-Play Mode
+      // ==========================================
+      function startLocalGame() {
+        const names = UI.localPlayers
+          .map(n => n.trim())
+          .filter(Boolean)
+          .slice(0, MAX_PLAYERS);
+        if (names.length < MIN_PLAYERS) {
+          showToast('2人以上のプレイヤー名を入力してください', 'error');
+          return;
+        }
+        Net.destroy();
+        Net.mode = 'local';
+        Game = createInitialGame();
+        Game.totalRounds = UI.localRounds;
+        Game.players = names.map((name, i) => ({
+          id: uid(),
+          name,
+          color: PLAYER_COLORS[i % PLAYER_COLORS.length],
+          score: 0,
+          roundDelta: 0,
+          isHost: i === 0,
+          connected: true
+        }));
+        startRound();
+      }
+
+      function returnToHome() {
+        clearPhaseTimer();
+        Net.destroy();
+        Game = createInitialGame();
+        GuestView = null;
+        UI.connecting = false;
+        UI.connectError = '';
+        resetDrafts();
+        render();
+      }
+
+      // ==========================================
+      // Rendering Helpers
+      // ==========================================
+      function renderAvatar(player, size = 'w-7 h-7 text-xs') {
+        const initial = (player.name || '?').slice(0, 1);
+        return `<span class="inline-flex items-center justify-center font-black text-white shrink-0 border border-[#121212] ${size}" style="background:${escapeHtml(player.color)}">${escapeHtml(initial)}</span>`;
+      }
+
+      function renderHeader() {
+        const statusEl = document.getElementById('header-status');
+        const view = getView();
+        if (!view || view.phase === 'HOME') {
+          statusEl.classList.add('hidden');
+          statusEl.classList.remove('flex');
+          return;
+        }
+        statusEl.classList.remove('hidden');
+        statusEl.classList.add('flex');
+        const parts = [];
+        if (Net.mode !== 'local' && Net.roomCode) {
+          parts.push(`<span>${escapeHtml(Net.roomCode)}</span>`);
+        }
+        if (view.phase !== 'LOBBY') {
+          parts.push(`<span class="text-[#5C5B57]">R${view.round}/${view.totalRounds}</span>`);
+        }
+        if (UI.timerLeft > 0 && (view.phase === 'ANSWER' || view.phase === 'GUESS')) {
+          parts.push(`<span id="phase-timer" class="text-[#D63324]">${UI.timerLeft}秒</span>`);
+        }
+        statusEl.innerHTML = parts.join('<span class="text-[#CFCBC0]">/</span>');
+      }
+
+      function render() {
+        renderHeader();
+        const app = document.getElementById('app');
+        const view = getView();
+        if (!view || view.phase === 'HOME') {
+          app.innerHTML = renderHome();
+          bindHomeEvents();
+        } else if (view.phase === 'LOBBY') {
+          app.innerHTML = renderLobby(view);
+          bindLobbyEvents();
+        } else if (view.phase === 'PROMPT_CREATE') {
+          app.innerHTML = renderPromptCreate(view);
+          bindPromptCreateEvents(view);
+        } else if (view.phase === 'SHUFFLE') {
+          app.innerHTML = renderShuffle(view);
+          bindShuffleEvents();
+        } else if (view.phase === 'ANSWER') {
+          app.innerHTML = renderAnswer(view);
+          bindAnswerEvents(view);
+        } else if (view.phase === 'GUESS') {
+          app.innerHTML = renderGuess(view);
+          bindGuessEvents(view);
+        } else if (view.phase === 'REVEAL') {
+          app.innerHTML = renderReveal(view);
+          bindRevealEvents();
+        } else if (view.phase === 'ROUND_RESULT' || view.phase === 'FINAL_RESULT') {
+          app.innerHTML = renderResults(view);
+          bindResultsEvents();
+        }
+      }
+
+      // ==========================================
+      // View: HOME
+      // ==========================================
+      function renderHome() {
+        const isOnline = UI.homeTab === 'online';
+        return `
+          <div class="animate-snap">
+            <div class="mt-2 mb-7">
+              <div class="inline-flex items-stretch border-2 border-[#121212] shadow-[4px_4px_0_#121212] bg-white">
+                <span class="bg-[#D63324] text-white px-4 py-2 text-2xl sm:text-3xl font-black tracking-tight border-r-2 border-[#121212]">〇〇な</span>
+                <span class="bg-white text-[#121212] px-4 py-2 text-2xl sm:text-3xl font-black tracking-tight border-l-4 border-[#1B4FD8]">〇〇</span>
+              </div>
+            </div>
+
+            <!-- Sharp Underline Tabs -->
+            <div class="grid grid-cols-2 border-t-[1.5px] border-x-[1.5px] border-[#121212] bg-[#EAE8E0]">
+              <button type="button" data-home-tab="online" class="py-3 text-sm font-black tracking-wide transition-colors border-r-[1.5px] border-[#121212] ${isOnline ? 'bg-white text-[#121212]' : 'text-[#5C5B57] hover:text-[#121212] border-b-[1.5px] border-b-[#121212]'}">
+                オンライン
+              </button>
+              <button type="button" data-home-tab="local" class="py-3 text-sm font-black tracking-wide transition-colors ${!isOnline ? 'bg-white text-[#121212]' : 'text-[#5C5B57] hover:text-[#121212] border-b-[1.5px] border-b-[#121212]'}">
+                1台で遊ぶ
+              </button>
+            </div>
+
+            ${isOnline ? renderHomeOnline() : renderHomeLocal()}
+          </div>
+        `;
+      }
+
+      function renderHomeOnline() {
+        return `
+          <div class="bg-white border-x-[1.5px] border-b-[1.5px] border-[#121212] shadow-[4px_4px_0_#121212] p-5 space-y-5">
+            <div>
+              <label for="online-name" class="block text-xs font-black tracking-wider text-[#121212] mb-1.5">名前</label>
+              <input id="online-name" type="text" maxlength="14" value="${escapeHtml(UI.nickname)}" placeholder="ニックネーム" class="input-flat" autocomplete="off">
+            </div>
+
+            ${UI.connectError ? `<div class="text-xs font-bold text-white bg-[#D63324] border-[1.5px] border-[#121212] px-3 py-2.5">${escapeHtml(UI.connectError)}</div>` : ''}
+
+            <button id="btn-create-room" type="button" class="btn-red w-full py-3.5 text-base" ${UI.connecting ? 'disabled' : ''}>
+              ${UI.connecting ? '接続中...' : 'ルームを作る'}
+            </button>
+
+            <div class="border-t border-[#CFCBC0] pt-5">
+              <label for="join-code" class="block text-xs font-black tracking-wider text-[#121212] mb-1.5">ルームコードで参加</label>
+              <div class="flex gap-2">
+                <input id="join-code" type="text" maxlength="4" value="${escapeHtml(UI.joinCode)}" placeholder="4桁コード" class="input-flat uppercase tracking-[0.25em] font-black text-center tabular-nums" autocomplete="off">
+                <button id="btn-join-room" type="button" class="btn-ink px-6 shrink-0 text-sm" ${UI.connecting ? 'disabled' : ''}>
+                  参加
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      function renderHomeLocal() {
+        const rows = UI.localPlayers.map((name, i) => `
+          <div class="flex items-stretch gap-2">
+            <span class="w-9 text-xs font-black text-white flex items-center justify-center shrink-0 tabular-nums border-[1.5px] border-[#121212]" style="background:${PLAYER_COLORS[i % PLAYER_COLORS.length]}">${i + 1}</span>
+            <input type="text" data-local-player="${i}" maxlength="14" value="${escapeHtml(name)}" placeholder="プレイヤー${i + 1}" class="input-flat py-2">
+            ${UI.localPlayers.length > MIN_PLAYERS ? `
+              <button type="button" data-remove-local="${i}" aria-label="削除" class="w-10 border-[1.5px] border-[#121212] bg-[#F4F3EE] text-[#121212] hover:bg-[#D63324] hover:text-white font-black flex items-center justify-center shrink-0 transition-colors">×</button>
+            ` : ''}
+          </div>
+        `).join('');
+
+        const roundOpts = [1, 2, 3, 5].map(r => `
+          <button type="button" data-local-round="${r}" class="py-2 text-sm font-black border-[1.5px] border-[#121212] transition-colors ${UI.localRounds === r ? 'bg-[#121212] text-white' : 'bg-white text-[#121212] hover:bg-[#EAE8E0]'}">
+            ${r}
+          </button>
+        `).join('');
+
+        return `
+          <div class="bg-white border-x-[1.5px] border-b-[1.5px] border-[#121212] shadow-[4px_4px_0_#121212] p-5 space-y-5">
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-black tracking-wider text-[#121212] tabular-nums">プレイヤー ${UI.localPlayers.length}/${MAX_PLAYERS}</span>
+                ${UI.localPlayers.length < MAX_PLAYERS ? `
+                  <button id="btn-add-local" type="button" class="text-xs font-black text-[#1B4FD8] border-b border-[#1B4FD8] pb-0.5">+ 追加</button>
+                ` : ''}
+              </div>
+              <div class="space-y-2 max-h-64 overflow-y-auto pr-0.5">
+                ${rows}
+              </div>
+            </div>
+
+            <div>
+              <span class="block text-xs font-black tracking-wider text-[#121212] mb-2">ラウンド数</span>
+              <div class="grid grid-cols-4 gap-2">
+                ${roundOpts}
+              </div>
+            </div>
+
+            <button id="btn-start-local" type="button" class="btn-red w-full py-3.5 text-base">
+              ゲーム開始
+            </button>
+          </div>
+        `;
+      }
+
+      function bindHomeEvents() {
+        document.querySelectorAll('[data-home-tab]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            UI.homeTab = btn.dataset.homeTab;
+            Sound.play('tap');
+            render();
+          });
+        });
+
+        const nameInput = document.getElementById('online-name');
+        if (nameInput) {
+          nameInput.addEventListener('input', e => { UI.nickname = e.target.value; });
+        }
+        const codeInput = document.getElementById('join-code');
+        if (codeInput) {
+          codeInput.addEventListener('input', e => {
+            UI.joinCode = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 4);
+            e.target.value = UI.joinCode;
+          });
+          codeInput.addEventListener('keydown', e => {
+            if (e.key === 'Enter') joinOnlineRoom(UI.nickname, UI.joinCode);
+          });
+        }
+        const createBtn = document.getElementById('btn-create-room');
+        if (createBtn) {
+          createBtn.addEventListener('click', () => createOnlineRoom(UI.nickname));
+        }
+        const joinBtn = document.getElementById('btn-join-room');
+        if (joinBtn) {
+          joinBtn.addEventListener('click', () => joinOnlineRoom(UI.nickname, UI.joinCode));
+        }
+
+        document.querySelectorAll('[data-local-player]').forEach(inp => {
+          inp.addEventListener('input', e => {
+            UI.localPlayers[Number(inp.dataset.localPlayer)] = e.target.value;
+          });
+        });
+        document.querySelectorAll('[data-remove-local]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            UI.localPlayers.splice(Number(btn.dataset.removeLocal), 1);
+            Sound.play('tap');
+            render();
+          });
+        });
+        const addBtn = document.getElementById('btn-add-local');
+        if (addBtn) {
+          addBtn.addEventListener('click', () => {
+            if (UI.localPlayers.length < MAX_PLAYERS) {
+              UI.localPlayers.push(`プレイヤー${UI.localPlayers.length + 1}`);
+              Sound.play('tap');
+              render();
+            }
+          });
+        }
+        document.querySelectorAll('[data-local-round]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            UI.localRounds = Number(btn.dataset.localRound);
+            Sound.play('tap');
+            render();
+          });
+        });
+        const startLocalBtn = document.getElementById('btn-start-local');
+        if (startLocalBtn) {
+          startLocalBtn.addEventListener('click', startLocalGame);
+        }
+      }
+
+      // ==========================================
+      // View: LOBBY (Online)
+      // ==========================================
+      function renderLobby(view) {
+        const isHost = Net.mode === 'host';
+        const playerCards = view.players.map(p => `
+          <div class="flex items-center gap-2.5 bg-[#F4F3EE] border-[1.5px] border-[#121212] px-2.5 py-2">
+            ${renderAvatar(p, 'w-6 h-6 text-[11px]')}
+            <span class="text-sm font-bold truncate flex-1">${escapeHtml(p.name)}</span>
+            ${p.isHost ? '<span class="text-[10px] font-black px-1.5 py-0.5 bg-[#121212] text-white">HOST</span>' : ''}
+          </div>
+        `).join('');
+
+        const roundBtns = [1, 2, 3, 5].map(r => `
+          <button type="button" data-host-round="${r}" ${!isHost ? 'disabled' : ''} class="py-2 text-sm font-black border-[1.5px] border-[#121212] transition-colors ${view.totalRounds === r ? 'bg-[#121212] text-white' : 'bg-white text-[#121212]'}">
+            ${r}
+          </button>
+        `).join('');
+
+        const timerBtns = [
+          { sec: 0, label: 'なし' },
+          { sec: 60, label: '60秒' },
+          { sec: 90, label: '90秒' }
+        ].map(t => `
+          <button type="button" data-host-timer="${t.sec}" ${!isHost ? 'disabled' : ''} class="py-2 text-sm font-black border-[1.5px] border-[#121212] transition-colors ${view.timerSec === t.sec ? 'bg-[#121212] text-white' : 'bg-white text-[#121212]'}">
+            ${t.label}
+          </button>
+        `).join('');
+
+        return `
+          <div class="space-y-4 animate-snap">
+            <div class="panel-offset p-5">
+              <div class="flex items-end justify-between gap-4 border-b border-[#CFCBC0] pb-4 mb-4">
+                <div>
+                  <div class="text-[11px] font-black tracking-widest text-[#5C5B57] mb-1">ROOM CODE</div>
+                  <div class="text-4xl font-black tracking-[0.2em] tabular-nums leading-none">${escapeHtml(Net.roomCode)}</div>
+                </div>
+                <div class="flex flex-col sm:flex-row gap-2">
+                  <button id="btn-copy-code" type="button" class="btn-outline px-3 py-1.5 text-xs">コードコピー</button>
+                  <button id="btn-copy-url" type="button" class="btn-outline px-3 py-1.5 text-xs">招待リンク</button>
+                </div>
+              </div>
+
+              <div class="flex items-center justify-between mb-2.5">
+                <span class="text-xs font-black tracking-wider">参加者</span>
+                <span class="text-xs font-black tabular-nums text-[#5C5B57]">${view.players.length} / ${MAX_PLAYERS}</span>
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                ${playerCards}
+              </div>
+            </div>
+
+            <div class="panel p-5 space-y-4">
+              <div>
+                <div class="text-xs font-black tracking-wider mb-2">ラウンド数</div>
+                <div class="grid grid-cols-4 gap-2">${roundBtns}</div>
+              </div>
+              <div>
+                <div class="text-xs font-black tracking-wider mb-2">制限時間（目安）</div>
+                <div class="grid grid-cols-3 gap-2">${timerBtns}</div>
+              </div>
+            </div>
+
+            ${isHost ? `
+              <button id="btn-host-start" type="button" class="btn-red w-full py-3.5 text-base" ${view.players.length < MIN_PLAYERS ? 'disabled' : ''}>
+                ${view.players.length < MIN_PLAYERS ? '2人以上そろうと開始できます' : 'ゲーム開始'}
+              </button>
+            ` : `
+              <div class="panel p-3.5 text-center text-sm font-bold text-[#5C5B57]">
+                ホストが開始するのを待っています...
+              </div>
+            `}
+          </div>
+        `;
+      }
+
+      function bindLobbyEvents() {
+        const copyCodeBtn = document.getElementById('btn-copy-code');
+        if (copyCodeBtn) {
+          copyCodeBtn.addEventListener('click', () => copyText(Net.roomCode));
+        }
+        const copyUrlBtn = document.getElementById('btn-copy-url');
+        if (copyUrlBtn) {
+          copyUrlBtn.addEventListener('click', () => {
+            try {
+              const url = new URL(window.location.href);
+              url.searchParams.set('room', Net.roomCode);
+              copyText(url.toString());
+            } catch (_) {
+              copyText(Net.roomCode);
+            }
+          });
+        }
+        if (Net.mode === 'host') {
+          document.querySelectorAll('[data-host-round]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              Game.totalRounds = Number(btn.dataset.hostRound);
+              Sound.play('tap');
+              broadcastState();
+            });
+          });
+          document.querySelectorAll('[data-host-timer]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              Game.timerSec = Number(btn.dataset.hostTimer);
+              Sound.play('tap');
+              broadcastState();
+            });
+          });
+          const startBtn = document.getElementById('btn-host-start');
+          if (startBtn) {
+            startBtn.addEventListener('click', startGameHost);
+          }
+        }
+      }
+
+      // ==========================================
+      // View: PROMPT_CREATE
+      // ==========================================
+      function renderPromptCreate(view) {
+        const isLocal = Net.mode === 'local';
+        const currentPlayer = isLocal
+          ? view.players[view.localStepIndex]
+          : view.players.find(p => p.id === Net.myId);
+
+        if (isLocal && !UI.curtainRevealed) {
+          return renderCurtain(currentPlayer, `お題を作る (${view.localStepIndex + 1}/${view.players.length})`, '画面を見られないようにしてお題を入力してください');
+        }
+
+        const alreadySubmitted = !isLocal && (
+          Net.mode === 'host'
+            ? Boolean(Game.prompts[Net.myId])
+            : Boolean(view.myPrompt)
+        );
+
+        if (alreadySubmitted) {
+          const submittedIds = Net.mode === 'host' ? Object.keys(Game.prompts) : view.submittedPrompts;
+          const myP = Net.mode === 'host' ? Game.prompts[Net.myId] : view.myPrompt;
+          return `
+            <div class="space-y-4 animate-snap">
+              <div class="panel-offset p-5 text-center space-y-3">
+                <div class="text-xs font-black tracking-wider text-[#5C5B57]">提出済みのお題</div>
+                <div>${renderPromptTile(myP, 'text-lg')}</div>
+                <div class="text-xs font-bold text-[#5C5B57] pt-1">他のプレイヤーを待っています...</div>
+              </div>
+              ${renderProgressCard(view.players, submittedIds, '提出状況')}
+              ${Net.mode === 'host' && submittedIds.length >= 2 ? `
+                <button id="btn-force-shuffle" type="button" class="btn-outline w-full py-3 text-sm">
+                  今あるお題でシャッフルへ進む
+                </button>
+              ` : ''}
+            </div>
+          `;
+        }
+
+        const connBtns = CONNECTORS.map(c => `
+          <button type="button" data-conn="${escapeHtml(c.text)}" class="px-3 py-1.5 text-xs font-black border-[1.5px] border-[#121212] transition-colors ${UI.draftConnector === c.text ? 'bg-[#121212] text-white' : 'bg-white text-[#121212] hover:bg-[#EAE8E0]'}">
+            ${escapeHtml(c.label)}
+          </button>
+        `).join('');
+
+        const previewA = UI.draftPartA.trim() || '〇〇';
+        const previewB = UI.draftPartB.trim() || '〇〇';
+
+        return `
+          <div class="space-y-4 animate-snap">
+            <div class="flex items-center justify-between border-b-2 border-[#121212] pb-2">
+              <h2 class="text-lg font-black">お題を作る</h2>
+              ${isLocal && currentPlayer ? `<div class="flex items-center gap-1.5 text-xs font-black">${renderAvatar(currentPlayer, 'w-5 h-5 text-[10px]')}${escapeHtml(currentPlayer.name)}</div>` : ''}
+            </div>
+
+            <div class="panel-offset p-5 space-y-4">
+              <div class="text-center py-4 bg-[#F4F3EE] border-[1.5px] border-[#121212]">
+                <div id="prompt-preview">
+                  ${renderPromptTile({ partA: previewA, connector: UI.draftConnector, partB: previewB }, 'text-lg')}
+                </div>
+              </div>
+
+              <div>
+                <label for="input-part-a" class="block text-xs font-black text-[#D63324] mb-1">前の言葉</label>
+                <input id="input-part-a" type="text" maxlength="20" value="${escapeHtml(UI.draftPartA)}" placeholder="例：好き、苦手、最強" class="input-flat input-a" autocomplete="off">
+              </div>
+
+              <div>
+                <div class="text-xs font-black text-[#121212] mb-1.5">つなぎ言葉</div>
+                <div class="flex flex-wrap gap-1.5">${connBtns}</div>
+              </div>
+
+              <div>
+                <label for="input-part-b" class="block text-xs font-black text-[#1B4FD8] mb-1">後ろの言葉</label>
+                <input id="input-part-b" type="text" maxlength="20" value="${escapeHtml(UI.draftPartB)}" placeholder="例：食べ物、ゲーム、映画" class="input-flat input-b" autocomplete="off">
+              </div>
+
+              <button id="btn-submit-prompt" type="button" class="btn-red w-full py-3.5 text-base">
+                お題を決定
+              </button>
+            </div>
+          </div>
+        `;
+      }
+
+      function bindPromptCreateEvents(view) {
+        bindCurtainEvent();
+        const aInp = document.getElementById('input-part-a');
+        const bInp = document.getElementById('input-part-b');
+        const previewEl = document.getElementById('prompt-preview');
+
+        const updatePreview = () => {
+          if (!previewEl) return;
+          previewEl.innerHTML = renderPromptTile({
+            partA: UI.draftPartA.trim() || '〇〇',
+            connector: UI.draftConnector,
+            partB: UI.draftPartB.trim() || '〇〇'
+          }, 'text-lg');
+        };
+
+        if (aInp) {
+          aInp.addEventListener('input', e => {
+            UI.draftPartA = e.target.value;
+            updatePreview();
+          });
+        }
+        if (bInp) {
+          bInp.addEventListener('input', e => {
+            UI.draftPartB = e.target.value;
+            updatePreview();
+          });
+          bInp.addEventListener('keydown', e => {
+            if (e.key === 'Enter') submitCurrentPrompt(view);
+          });
+        }
+        document.querySelectorAll('[data-conn]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            UI.draftConnector = btn.dataset.conn;
+            Sound.play('tap');
+            render();
+          });
+        });
+
+        const submitBtn = document.getElementById('btn-submit-prompt');
+        if (submitBtn) {
+          submitBtn.addEventListener('click', () => submitCurrentPrompt(view));
+        }
+        const forceBtn = document.getElementById('btn-force-shuffle');
+        if (forceBtn) {
+          forceBtn.addEventListener('click', runShufflePhase);
+        }
+      }
+
+      function submitCurrentPrompt(view) {
+        if (!UI.draftPartA.trim() || !UI.draftPartB.trim()) {
+          showToast('前と後ろの言葉をどちらも入力してください', 'error');
+          return;
+        }
+        if (Net.mode === 'local') {
+          const p = view.players[view.localStepIndex];
+          handleSubmitPrompt(p.id, UI.draftPartA, UI.draftConnector, UI.draftPartB);
+        } else if (Net.mode === 'host') {
+          handleSubmitPrompt(Net.myId, UI.draftPartA, UI.draftConnector, UI.draftPartB);
+        } else {
+          sendGuestAction({
+            type: 'SUBMIT_PROMPT',
+            partA: UI.draftPartA,
+            connector: UI.draftConnector,
+            partB: UI.draftPartB
+          });
+        }
+      }
+
+      // ==========================================
+      // View: SHUFFLE
+      // ==========================================
+      function renderShuffle(view) {
+        const canProceed = Net.mode === 'local' || Net.mode === 'host';
+        const cards = view.shuffledPrompts.map(sp => {
+          const assignee = view.players.find(p => p.id === sp.assignedTo);
+          return `
+            <div class="panel p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 ${UI.shufflingVisual ? 'animate-shuffle' : 'animate-snap'}">
+              <div class="flex items-center gap-2 shrink-0">
+                ${assignee ? renderAvatar(assignee, 'w-7 h-7 text-xs') : ''}
+                <span class="text-sm font-black">${assignee ? escapeHtml(assignee.name) : ''}</span>
+              </div>
+              <div class="sm:text-right">
+                ${UI.shufflingVisual
+                  ? '<span class="inline-block px-3 py-1.5 border-[1.5px] border-[#121212] bg-[#EAE8E0] text-xs font-black">SHUFFLE...</span>'
+                  : renderPromptTile(sp, 'text-sm')}
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        return `
+          <div class="space-y-4 animate-snap">
+            <div class="flex items-center justify-between border-b-2 border-[#121212] pb-2">
+              <h2 class="text-lg font-black">シャッフル結果</h2>
+              <span class="text-xs font-bold text-[#5C5B57]">担当お題</span>
+            </div>
+
+            <div class="space-y-2">
+              ${cards}
+            </div>
+
+            ${canProceed ? `
+              <button id="btn-to-answer" type="button" class="btn-red w-full py-3.5 text-base" ${UI.shufflingVisual ? 'disabled' : ''}>
+                回答タイムへ
+              </button>
+            ` : `
+              <div class="panel p-3 text-center text-sm font-bold text-[#5C5B57]">
+                ホストが回答タイムを開始します...
+              </div>
+            `}
+          </div>
+        `;
+      }
+
+      function bindShuffleEvents() {
+        const btn = document.getElementById('btn-to-answer');
+        if (btn) {
+          btn.addEventListener('click', startAnswerPhase);
+        }
+      }
+
+      // ==========================================
+      // View: ANSWER
+      // ==========================================
+      function renderAnswer(view) {
+        const isLocal = Net.mode === 'local';
+        const currentPlayer = isLocal
+          ? view.players[view.localStepIndex]
+          : view.players.find(p => p.id === Net.myId);
+
+        if (isLocal && !UI.curtainRevealed) {
+          return renderCurtain(currentPlayer, `お題に回答 (${view.localStepIndex + 1}/${view.players.length})`, '他の人に見られないように答えを入力してください');
+        }
+
+        const myPrompt = view.shuffledPrompts.find(sp => sp.assignedTo === currentPlayer?.id);
+        const alreadyAnswered = !isLocal && (
+          Net.mode === 'host'
+            ? Boolean(Game.answers[Net.myId])
+            : Boolean(view.myAnswer)
+        );
+
+        if (alreadyAnswered) {
+          const submittedIds = Net.mode === 'host' ? Object.keys(Game.answers) : view.submittedAnswers;
+          const myAns = Net.mode === 'host' ? Game.answers[Net.myId] : view.myAnswer;
+          return `
+            <div class="space-y-4 animate-snap">
+              <div class="panel-offset p-5 text-center space-y-3">
+                <div class="text-xs font-black tracking-wider text-[#5C5B57]">あなたの回答</div>
+                <div>${renderPromptTile(myPrompt, 'text-sm')}</div>
+                <div class="text-xl font-black">${escapeHtml(myAns)}</div>
+                <div class="text-xs font-bold text-[#5C5B57] pt-1">全員の回答を待っています...</div>
+              </div>
+              ${renderProgressCard(view.players, submittedIds, '回答状況')}
+              ${Net.mode === 'host' && submittedIds.length >= 1 ? `
+                <button id="btn-force-guess" type="button" class="btn-outline w-full py-3 text-sm">
+                  予想フェーズへ進む
+                </button>
+              ` : ''}
+            </div>
+          `;
+        }
+
+        return `
+          <div class="space-y-4 animate-snap">
+            <div class="flex items-center justify-between border-b-2 border-[#121212] pb-2">
+              <h2 class="text-lg font-black">あなたのお題に回答</h2>
+              ${isLocal && currentPlayer ? `<div class="flex items-center gap-1.5 text-xs font-black">${renderAvatar(currentPlayer, 'w-5 h-5 text-[10px]')}${escapeHtml(currentPlayer.name)}</div>` : ''}
+            </div>
+
+            <div class="panel-offset p-5 space-y-5">
+              <div class="text-center py-4 px-3 bg-[#F4F3EE] border-[1.5px] border-[#121212]">
+                <div class="text-[11px] font-black tracking-wider text-[#5C5B57] mb-2">担当お題</div>
+                <div>${renderPromptTile(myPrompt, 'text-lg')}</div>
+              </div>
+
+              <div>
+                <label for="input-answer" class="block text-xs font-black text-[#121212] mb-1.5">あなたの答え</label>
+                <input id="input-answer" type="text" maxlength="40" value="${escapeHtml(UI.draftAnswer)}" placeholder="答えを入力" class="input-flat" autocomplete="off">
+              </div>
+
+              <button id="btn-submit-answer" type="button" class="btn-red w-full py-3.5 text-base">
+                回答を送信
+              </button>
+            </div>
+          </div>
+        `;
+      }
+
+      function bindAnswerEvents(view) {
+        bindCurtainEvent();
+        const inp = document.getElementById('input-answer');
+        if (inp) {
+          inp.addEventListener('input', e => { UI.draftAnswer = e.target.value; });
+          inp.addEventListener('keydown', e => {
+            if (e.key === 'Enter') submitCurrentAnswer(view);
+          });
+        }
+        const btn = document.getElementById('btn-submit-answer');
+        if (btn) {
+          btn.addEventListener('click', () => submitCurrentAnswer(view));
+        }
+        const forceBtn = document.getElementById('btn-force-guess');
+        if (forceBtn) {
+          forceBtn.addEventListener('click', startGuessPhase);
+        }
+      }
+
+      function submitCurrentAnswer(view) {
+        if (!UI.draftAnswer.trim()) {
+          showToast('答えを入力してください', 'error');
+          return;
+        }
+        if (Net.mode === 'local') {
+          const p = view.players[view.localStepIndex];
+          handleSubmitAnswer(p.id, UI.draftAnswer);
+        } else if (Net.mode === 'host') {
+          handleSubmitAnswer(Net.myId, UI.draftAnswer);
+        } else {
+          sendGuestAction({ type: 'SUBMIT_ANSWER', text: UI.draftAnswer });
+        }
+      }
+
+      // ==========================================
+      // View: GUESS
+      // ==========================================
+      function renderGuess(view) {
+        const isLocal = Net.mode === 'local';
+        const targetId = view.turnOrder[view.turnIndex];
+        const targetPlayer = view.players.find(p => p.id === targetId);
+        const targetPrompt = view.shuffledPrompts.find(sp => sp.assignedTo === targetId);
+        const guessers = view.players.filter(p => p.id !== targetId);
+
+        if (isLocal) {
+          const currentGuesser = guessers[view.localStepIndex];
+          if (!UI.curtainRevealed) {
+            return renderCurtain(
+              currentGuesser,
+              `${targetPlayer.name} の答えを予想 (${view.localStepIndex + 1}/${guessers.length})`,
+              `お題：${formatPromptText(targetPrompt)}`
+            );
+          }
+          return renderGuessInputCard(view, targetPlayer, targetPrompt, currentGuesser);
+        }
+
+        const submittedIds = Net.mode === 'host' ? Object.keys(Game.guesses) : view.submittedGuesses;
+
+        if (Net.myId === targetId) {
+          const myAns = Net.mode === 'host' ? Game.answers[Net.myId] : view.myAnswer;
+          return `
+            <div class="space-y-4 animate-snap">
+              <div class="flex items-center justify-between border-b-2 border-[#121212] pb-2">
+                <span class="text-sm font-black tabular-nums">出題 ${view.turnIndex + 1} / ${view.turnOrder.length}</span>
+                <span class="text-xs font-black bg-[#D63324] text-white px-2 py-0.5">あなたの番</span>
+              </div>
+
+              <div class="panel-offset p-5 text-center space-y-3">
+                <div class="text-xs font-black text-[#5C5B57]">みんながあなたの答えを予想中</div>
+                <div>${renderPromptTile(targetPrompt, 'text-base')}</div>
+                <div class="inline-block px-4 py-2 bg-[#F4F3EE] border-[1.5px] border-[#121212] text-base font-black">
+                  答え：${escapeHtml(myAns || '')}
+                </div>
+              </div>
+
+              ${renderProgressCard(guessers, submittedIds, '予想の提出状況')}
+
+              ${Net.mode === 'host' ? `
+                <button id="btn-force-reveal" type="button" class="btn-outline w-full py-3 text-sm">
+                  予想を締め切って答え合わせへ
+                </button>
+              ` : ''}
+            </div>
+          `;
+        }
+
+        const alreadyGuessed = Net.mode === 'host'
+          ? Boolean(Game.guesses[Net.myId])
+          : Boolean(view.myGuess);
+
+        if (alreadyGuessed) {
+          const myG = Net.mode === 'host' ? Game.guesses[Net.myId].text : view.myGuess;
+          return `
+            <div class="space-y-4 animate-snap">
+              <div class="panel-offset p-5 text-center space-y-3">
+                <div class="text-xs font-black text-[#5C5B57]">${escapeHtml(targetPlayer.name)} への予想</div>
+                <div>${renderPromptTile(targetPrompt, 'text-sm')}</div>
+                <div class="text-xl font-black text-[#1B4FD8]">${escapeHtml(myG)}</div>
+                <div class="text-xs font-bold text-[#5C5B57]">他のプレイヤーを待っています...</div>
+              </div>
+              ${renderProgressCard(guessers, submittedIds, '予想の提出状況')}
+              ${Net.mode === 'host' ? `
+                <button id="btn-force-reveal" type="button" class="btn-outline w-full py-3 text-sm">
+                  予想を締め切って答え合わせへ
+                </button>
+              ` : ''}
+            </div>
+          `;
+        }
+
+        const me = view.players.find(p => p.id === Net.myId);
+        return renderGuessInputCard(view, targetPlayer, targetPrompt, me);
+      }
+
+      function renderGuessInputCard(view, targetPlayer, targetPrompt, guesser) {
+        return `
+          <div class="space-y-4 animate-snap">
+            <div class="flex items-center justify-between border-b-2 border-[#121212] pb-2">
+              <span class="text-sm font-black tabular-nums">出題 ${view.turnIndex + 1} / ${view.turnOrder.length}</span>
+              ${Net.mode === 'local' && guesser ? `<div class="flex items-center gap-1.5 text-xs font-black">予想：${renderAvatar(guesser, 'w-5 h-5 text-[10px]')}${escapeHtml(guesser.name)}</div>` : ''}
+            </div>
+
+            <div class="panel-offset p-5 space-y-5">
+              <div class="text-center py-4 bg-[#F4F3EE] border-[1.5px] border-[#121212] space-y-2.5 px-3">
+                <div class="inline-flex items-center gap-2">
+                  ${renderAvatar(targetPlayer, 'w-7 h-7 text-xs')}
+                  <span class="text-base font-black">${escapeHtml(targetPlayer.name)}</span>
+                  <span class="text-sm font-bold text-[#5C5B57]">の</span>
+                </div>
+                <div>${renderPromptTile(targetPrompt, 'text-lg')}</div>
+              </div>
+
+              <div>
+                <label for="input-guess" class="block text-xs font-black text-[#1B4FD8] mb-1.5">答えを予想する</label>
+                <input id="input-guess" type="text" maxlength="40" value="${escapeHtml(UI.draftGuess)}" placeholder="予想を入力" class="input-flat input-b" autocomplete="off">
+              </div>
+
+              <button id="btn-submit-guess" type="button" class="btn-ink w-full py-3.5 text-base">
+                予想を送信
+              </button>
+            </div>
+          </div>
+        `;
+      }
+
+      function bindGuessEvents(view) {
+        bindCurtainEvent();
+        const inp = document.getElementById('input-guess');
+        if (inp) {
+          inp.addEventListener('input', e => { UI.draftGuess = e.target.value; });
+          inp.addEventListener('keydown', e => {
+            if (e.key === 'Enter') submitCurrentGuess(view);
+          });
+        }
+        const btn = document.getElementById('btn-submit-guess');
+        if (btn) {
+          btn.addEventListener('click', () => submitCurrentGuess(view));
+        }
+        const forceBtn = document.getElementById('btn-force-reveal');
+        if (forceBtn) {
+          forceBtn.addEventListener('click', startRevealTurn);
+        }
+      }
+
+      function submitCurrentGuess(view) {
+        if (!UI.draftGuess.trim()) {
+          showToast('予想を入力してください', 'error');
+          return;
+        }
+        if (Net.mode === 'local') {
+          const targetId = view.turnOrder[view.turnIndex];
+          const guessers = view.players.filter(p => p.id !== targetId);
+          const g = guessers[view.localStepIndex];
+          handleSubmitGuess(g.id, UI.draftGuess);
+        } else if (Net.mode === 'host') {
+          handleSubmitGuess(Net.myId, UI.draftGuess);
+        } else {
+          sendGuestAction({ type: 'SUBMIT_GUESS', text: UI.draftGuess });
+        }
+      }
+
+      // ==========================================
+      // View: REVEAL
+      // ==========================================
+      function renderReveal(view) {
+        const targetId = view.turnOrder[view.turnIndex];
+        const targetPlayer = view.players.find(p => p.id === targetId);
+        const targetPrompt = view.shuffledPrompts.find(sp => sp.assignedTo === targetId);
+
+        const targetAnswer = Net.mode === 'guest'
+          ? view.revealData.targetAnswer
+          : (Game.answers[targetId] || '（未回答）');
+
+        const guessList = Net.mode === 'guest'
+          ? view.revealData.guesses
+          : Object.entries(Game.guesses).map(([gid, g]) => ({ guesserId: gid, text: g.text, matched: g.matched }));
+
+        const canJudge = Net.mode === 'local' || Net.mode === 'host' || Net.myId === targetId;
+        const matchCount = guessList.filter(g => g.matched).length;
+
+        const guessCards = guessList.map(g => {
+          const gp = view.players.find(p => p.id === g.guesserId);
+          if (!gp) return '';
+          const matchedStyle = g.matched
+            ? 'border-[#167A44] bg-[#E8F6EE] border-l-[6px]'
+            : 'border-[#121212] bg-white';
+          return `
+            <button type="button" data-toggle-match="${escapeHtml(g.guesserId)}" ${!canJudge ? 'disabled' : ''} class="w-full text-left border-[1.5px] ${matchedStyle} p-3.5 flex items-center justify-between gap-3 transition-colors ${canJudge ? 'cursor-pointer hover:bg-[#EAE8E0]' : 'cursor-default'}">
+              <div class="flex items-center gap-2.5 min-w-0">
+                ${renderAvatar(gp, 'w-7 h-7 text-xs')}
+                <div class="min-w-0">
+                  <div class="text-xs font-bold text-[#5C5B57]">${escapeHtml(gp.name)}</div>
+                  <div class="text-base font-black break-words">${escapeHtml(g.text)}</div>
+                </div>
+              </div>
+              <span class="shrink-0 text-xs font-black px-2.5 py-1 border border-[#121212] ${g.matched ? 'bg-[#167A44] text-white' : 'bg-[#EAE8E0] text-[#5C5B57]'}">
+                ${g.matched ? '一致 +1' : 'ハズレ'}
+              </span>
+            </button>
+          `;
+        }).join('');
+
+        return `
+          <div class="space-y-4 animate-snap">
+            <div class="flex items-center justify-between border-b-2 border-[#121212] pb-2">
+              <span class="text-sm font-black tabular-nums">答え合わせ ${view.turnIndex + 1} / ${view.turnOrder.length}</span>
+              <span class="text-xs font-black text-[#167A44] tabular-nums">${matchCount}人一致</span>
+            </div>
+
+            <div class="panel-offset p-5 text-center space-y-3">
+              <div class="inline-flex items-center gap-2">
+                ${renderAvatar(targetPlayer, 'w-7 h-7 text-xs')}
+                <span class="text-sm font-black">${escapeHtml(targetPlayer.name)} の</span>
+              </div>
+              <div>${renderPromptTile(targetPrompt, 'text-sm')}</div>
+              <div class="pt-2 pb-1 text-2xl sm:text-3xl font-black tracking-tight break-words border-t border-[#CFCBC0]">
+                ${escapeHtml(targetAnswer)}
+              </div>
+              ${matchCount > 0 ? `
+                <div class="inline-block text-xs font-black bg-[#167A44] text-white px-2.5 py-1">
+                  ${escapeHtml(targetPlayer.name)} +${matchCount}pt / 一致した予想者 +1pt
+                </div>
+              ` : `
+                <div class="text-xs font-bold text-[#5C5B57]">一致なし</div>
+              `}
+            </div>
+
+            <div class="space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-black">みんなの予想</span>
+                ${canJudge ? '<span class="text-[11px] font-bold text-[#5C5B57]">タップで一致/ハズレ切替</span>' : ''}
+              </div>
+              ${guessCards || '<div class="panel p-4 text-center text-sm text-[#5C5B57]">予想がありませんでした</div>'}
+            </div>
+
+            ${canJudge ? `
+              <button id="btn-confirm-points" type="button" class="btn-red w-full py-3.5 text-base">
+                ポイントを確定して次へ
+              </button>
+            ` : `
+              <div class="panel p-3 text-center text-sm font-bold text-[#5C5B57]">
+                ${escapeHtml(targetPlayer.name)} またはホストの確定を待っています...
+              </div>
+            `}
+          </div>
+        `;
+      }
+
+      function bindRevealEvents() {
+        document.querySelectorAll('[data-toggle-match]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const gid = btn.dataset.toggleMatch;
+            if (Net.mode === 'guest') {
+              sendGuestAction({ type: 'TOGGLE_MATCH', guesserId: gid });
+            } else {
+              handleToggleMatch(gid);
+            }
+          });
+        });
+        const confirmBtn = document.getElementById('btn-confirm-points');
+        if (confirmBtn) {
+          confirmBtn.addEventListener('click', () => {
+            if (Net.mode === 'guest') {
+              sendGuestAction({ type: 'CONFIRM_POINTS' });
+            } else {
+              handleConfirmTurnPoints();
+            }
+          });
+        }
+      }
+
+      // ==========================================
+      // View: ROUND_RESULT & FINAL_RESULT
+      // ==========================================
+      function renderResults(view) {
+        const isFinal = view.phase === 'FINAL_RESULT';
+        const sorted = view.players.slice().sort((a, b) => b.score - a.score);
+        const topScore = sorted.length ? sorted[0].score : 0;
+        const winners = sorted.filter(p => p.score === topScore);
+        const maxScore = Math.max(1, topScore);
+        const canProceed = Net.mode === 'local' || Net.mode === 'host';
+
+        const rows = sorted.map(p => {
+          const rank = sorted.findIndex(x => x.score === p.score) + 1;
+          const pct = Math.round((p.score / maxScore) * 100);
+          const isFirst = rank === 1 && p.score > 0;
+          return `
+            <div class="panel p-3.5 ${isFirst && isFinal ? 'border-l-[6px] border-l-[#B57600] bg-[#FDF8EC]' : ''}">
+              <div class="flex items-center justify-between gap-3 mb-2">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <span class="w-6 text-center text-sm font-black tabular-nums ${isFirst ? 'text-[#B57600]' : 'text-[#5C5B57]'}">${rank}</span>
+                  ${renderAvatar(p, 'w-7 h-7 text-xs')}
+                  <span class="font-black truncate">${escapeHtml(p.name)}</span>
+                </div>
+                <div class="flex items-center gap-2 shrink-0 tabular-nums">
+                  ${p.roundDelta > 0 ? `<span class="text-xs font-black text-white bg-[#167A44] px-1.5 py-0.5">+${p.roundDelta}</span>` : ''}
+                  <span class="text-lg font-black">${p.score}<span class="text-xs font-bold text-[#5C5B57] ml-0.5">pt</span></span>
+                </div>
+              </div>
+              <div class="h-1.5 w-full bg-[#EAE8E0] overflow-hidden">
+                <div class="h-full transition-all duration-500" style="width:${pct}%; background:${escapeHtml(p.color)}"></div>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        return `
+          <div class="space-y-5 animate-snap">
+            ${isFinal ? `
+              <div class="panel-offset p-6 text-center bg-[#FDF8EC] space-y-3">
+                <div class="inline-block text-xs font-black tracking-[0.2em] bg-[#121212] text-white px-3 py-1">優勝</div>
+                <div class="flex items-center justify-center gap-2 flex-wrap">
+                  ${winners.map(w => `
+                    <span class="inline-flex items-center gap-2 bg-white border-[1.5px] border-[#121212] px-3 py-1.5">
+                      ${renderAvatar(w, 'w-7 h-7 text-xs')}
+                      <span class="text-lg font-black">${escapeHtml(w.name)}</span>
+                    </span>
+                  `).join('')}
+                </div>
+                <div class="text-sm font-black text-[#121212] tabular-nums">${topScore} ポイント</div>
+              </div>
+            ` : `
+              <div class="flex items-center justify-between border-b-2 border-[#121212] pb-2">
+                <h2 class="text-lg font-black">ラウンド ${view.round} 結果</h2>
+                <span class="text-xs font-black text-[#5C5B57]">残り ${view.totalRounds - view.round} ラウンド</span>
+              </div>
+            `}
+
+            <div class="space-y-2">
+              ${rows}
+            </div>
+
+            ${canProceed ? (isFinal ? `
+              <div class="grid grid-cols-2 gap-2.5">
+                <button id="btn-back-home" type="button" class="btn-outline py-3.5 text-sm">トップへ</button>
+                <button id="btn-play-again" type="button" class="btn-red py-3.5 text-sm">もう一回遊ぶ</button>
+              </div>
+            ` : `
+              <button id="btn-next-round" type="button" class="btn-red w-full py-3.5 text-base">
+                ラウンド ${view.round + 1} へ
+              </button>
+            `) : `
+              <div class="panel p-3 text-center text-sm font-bold text-[#5C5B57]">
+                ホストの操作を待っています...
+              </div>
+            `}
+          </div>
+        `;
+      }
+
+      function bindResultsEvents() {
+        const nextBtn = document.getElementById('btn-next-round');
+        if (nextBtn) nextBtn.addEventListener('click', handleNextRound);
+        const againBtn = document.getElementById('btn-play-again');
+        if (againBtn) againBtn.addEventListener('click', handlePlayAgain);
+        const homeBtn = document.getElementById('btn-back-home');
+        if (homeBtn) homeBtn.addEventListener('click', returnToHome);
+      }
+
+      // ==========================================
+      // Shared Sub-components
+      // ==========================================
+      function renderCurtain(player, subtitle, note) {
+        return `
+          <div class="panel-offset p-7 text-center space-y-5 mt-4 animate-snap">
+            <div class="flex flex-col items-center gap-2.5">
+              ${renderAvatar(player, 'w-14 h-14 text-2xl')}
+              <div class="text-2xl font-black">${escapeHtml(player.name)} の番</div>
+              <div class="text-xs font-black text-[#5C5B57]">${escapeHtml(subtitle)}</div>
+            </div>
+            <p class="text-sm font-bold text-[#121212] bg-[#F4F3EE] py-3 px-4 border-[1.5px] border-[#121212]">
+              ${escapeHtml(note)}
+            </p>
+            <button id="btn-open-curtain" type="button" class="btn-ink w-full py-3.5 text-base">
+              入力画面を開く
+            </button>
+          </div>
+        `;
+      }
+
+      function bindCurtainEvent() {
+        const btn = document.getElementById('btn-open-curtain');
+        if (btn) {
+          btn.addEventListener('click', () => {
+            UI.curtainRevealed = true;
+            Sound.play('tap');
+            render();
+          });
+        }
+      }
+
+      function renderProgressCard(players, doneIds, title) {
+        const doneSet = new Set(doneIds);
+        const items = players.map(p => {
+          const done = doneSet.has(p.id);
+          return `
+            <div class="flex items-center gap-2 px-2.5 py-1.5 border-[1.5px] text-xs font-black ${done ? 'bg-[#E8F6EE] border-[#167A44] text-[#167A44]' : 'bg-[#F4F3EE] border-[#121212] text-[#5C5B57]'}">
+              <span class="w-2 h-2 shrink-0 ${done ? 'bg-[#167A44]' : (p.connected ? 'bg-[#B5B2A8]' : 'bg-[#D63324]')}"></span>
+              <span class="truncate">${escapeHtml(p.name)}</span>
+            </div>
+          `;
+        }).join('');
+        return `
+          <div class="panel p-4">
+            <div class="flex items-center justify-between mb-2.5">
+              <span class="text-xs font-black">${escapeHtml(title)}</span>
+              <span class="text-xs font-black tabular-nums">${doneIds.length} / ${players.length}</span>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+              ${items}
+            </div>
+          </div>
+        `;
+      }
+
+      // ==========================================
+      // Global Header & Modal Bindings
+      // ==========================================
+      document.getElementById('header-home-btn').addEventListener('click', () => {
+        const view = getView();
+        if (!view || view.phase === 'HOME') return;
+        openModal('トップへ戻る', '現在のゲームまたはルームから退出します。よろしいですか？', () => {
+          Sound.play('tap');
+          returnToHome();
+        });
+      });
+
+      document.getElementById('mute-btn').addEventListener('click', () => {
+        Sound.muted = !Sound.muted;
+        document.getElementById('icon-sound-on').classList.toggle('hidden', Sound.muted);
+        document.getElementById('icon-sound-off').classList.toggle('hidden', !Sound.muted);
+        if (!Sound.muted) Sound.play('tap');
+      });
+
+      document.getElementById('modal-cancel').addEventListener('click', closeModal);
+      document.getElementById('modal-ok').addEventListener('click', () => {
+        const fn = modalCallback;
+        closeModal();
+        if (fn) fn();
+      });
+      document.getElementById('modal-overlay').addEventListener('click', e => {
+        if (e.target.id === 'modal-overlay') closeModal();
+      });
+
+      render();
+    })();
+  </script>
+</body>
+</html>
